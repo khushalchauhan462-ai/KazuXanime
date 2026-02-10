@@ -1,0 +1,407 @@
+/* =========================================
+   1. GLOBAL VARIABLES & RESET
+   ========================================= */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
+
+:root {
+    --primary: #ff0040;      /* KazuX Red Neon */
+    --primary-glow: rgba(255, 0, 64, 0.6);
+    --bg: #050505;           /* Deep Black */
+    --surface: #121212;      /* Card Background */
+    --glass: rgba(20, 20, 20, 0.8);
+    --text: #ffffff;
+    --text-sec: #aaaaaa;
+    --border: rgba(255, 255, 255, 0.1);
+    --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Bouncy 3D feel */
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Outfit', sans-serif;
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--bg);
+    color: var(--text);
+    overflow-x: hidden; /* Horizontal scroll hide */
+}
+
+/* Custom Scrollbar for Chrome/Safari */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 10px;
+}
+
+/* =========================================
+   2. NAVIGATION BAR (Glassmorphism)
+   ========================================= */
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 5%;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(5, 5, 5, 0.7);
+    backdrop-filter: blur(15px); /* Blurry Glass Effect */
+    border-bottom: 1px solid var(--border);
+    transition: 0.3s ease;
+}
+
+/* Logo Animation */
+.logo-area .logo-text {
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    text-shadow: 0 0 10px var(--primary-glow);
+}
+
+.highlight {
+    color: var(--primary);
+    text-shadow: 0 0 20px var(--primary);
+}
+
+/* Nav Links */
+.nav-links {
+    display: flex;
+    gap: 30px;
+}
+
+.nav-links button {
+    background: transparent;
+    border: none;
+    color: var(--text-sec);
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    position: relative;
+    transition: 0.3s;
+}
+
+.nav-links button:hover, .nav-links button.active {
+    color: var(--text);
+    text-shadow: 0 0 10px rgba(255,255,255,0.5);
+}
+
+.nav-links button::after {
+    content: '';
+    position: absolute;
+    width: 0%;
+    height: 2px;
+    background: var(--primary);
+    bottom: -5px;
+    left: 0;
+    transition: 0.3s;
+}
+
+.nav-links button:hover::after {
+    width: 100%;
+}
+
+/* Search Bar (Glowing) */
+.search-bar input {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--border);
+    padding: 10px 20px;
+    border-radius: 30px;
+    color: white;
+    width: 250px;
+    transition: 0.3s;
+}
+
+.search-bar input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 15px var(--primary-glow);
+    width: 300px; /* Expands on focus */
+}
+
+.user-pic {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--primary);
+    box-shadow: 0 0 10px var(--primary);
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+
+.user-pic:hover {
+    transform: rotate(10deg) scale(1.1);
+}
+
+/* =========================================
+   3. HERO SECTION (Cinematic)
+   ========================================= */
+.hero {
+    height: 70vh;
+    width: 100%;
+    background: linear-gradient(to top, var(--bg) 10%, transparent 100%), 
+                url('https://kitsu.io/images/default_cover-22e5f56b17aeced6dc7f69c8d422a1ab.png');
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: flex-end;
+    padding: 50px 5%;
+    position: relative;
+    box-shadow: inset 0 -100px 100px var(--bg);
+}
+
+.hero-content {
+    max-width: 600px;
+    animation: fadeInUp 1s ease-out;
+}
+
+.hero h1 {
+    font-size: 4rem;
+    line-height: 1;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 0px #000;
+}
+
+.hero p {
+    font-size: 1.2rem;
+    color: #ddd;
+    margin-bottom: 30px;
+    text-shadow: 1px 1px 2px black;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(50px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================
+   4. ANIME CARDS (3D & HOVER EFFECTS)
+   ========================================= */
+.category-row {
+    padding: 30px 5%;
+    opacity: 0;
+    animation: fadeIn 1s forwards; /* Load animation */
+}
+
+@keyframes fadeIn { to { opacity: 1; } }
+
+.row-title {
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+    border-left: 5px solid var(--primary);
+    padding-left: 15px;
+}
+
+.scroll-container {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 20px 0 40px 0; /* Extra padding for hover space */
+    perspective: 1000px; /* Essential for 3D effect */
+}
+
+/* The Card itself */
+.anime-card {
+    min-width: 180px;
+    height: 270px;
+    position: relative;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: var(--transition);
+    transform-style: preserve-3d;
+    background: var(--surface);
+    border: 1px solid transparent;
+}
+
+/* 3D Image Styling */
+.anime-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+    transition: var(--transition);
+    filter: brightness(0.8);
+}
+
+/* 3D Hover State - THE MAGIC PART */
+.anime-card:hover {
+    transform: translateY(-15px) scale(1.05) rotateX(5deg);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6), 
+                0 0 20px var(--primary-glow); /* Neon glow behind */
+    border-color: rgba(255, 255, 255, 0.3);
+    z-index: 10;
+}
+
+.anime-card:hover img {
+    filter: brightness(1.1);
+}
+
+/* Title that appears on hover */
+.anime-title {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 20px 10px;
+    background: linear-gradient(to top, black, transparent);
+    color: white;
+    font-weight: bold;
+    text-align: center;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: 0.3s ease;
+}
+
+.anime-card:hover .anime-title {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* =========================================
+   5. PLAYER PAGE (TV Like Experience)
+   ========================================= */
+.player-container {
+    width: 90%;
+    max-width: 1400px;
+    margin: 40px auto;
+}
+
+.video-frame {
+    width: 100%;
+    aspect-ratio: 16/9; /* Cinematic Ratio */
+    background: black;
+    border-radius: 15px;
+    box-shadow: 0 0 50px rgba(255, 0, 64, 0.2);
+    border: 2px solid #333;
+}
+
+.episode-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.ep-btn {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.ep-btn:hover {
+    background: var(--primary);
+    box-shadow: 0 0 15px var(--primary);
+    transform: scale(1.05);
+}
+
+/* =========================================
+   6. AUTH PAGE (Login)
+   ========================================= */
+.auth-bg {
+    height: 100vh;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle at center, #2a0010 0%, #000000 100%);
+    position: relative;
+}
+
+/* Animated Particles Background (CSS only trick) */
+.auth-bg::before {
+    content: '';
+    position: absolute;
+    width: 100%; height: 100%;
+    background-image: radial-gradient(white 1px, transparent 1px);
+    background-size: 50px 50px;
+    opacity: 0.1;
+}
+
+.login-container {
+    background: rgba(20, 20, 20, 0.6);
+    backdrop-filter: blur(20px);
+    padding: 60px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+    text-align: center;
+    box-shadow: 0 0 50px rgba(0,0,0,0.5);
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.auth-btn {
+    background: white;
+    color: black;
+    padding: 15px 30px;
+    border-radius: 50px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 30px auto 0;
+    cursor: pointer;
+    transition: 0.3s;
+    border: none;
+}
+
+.auth-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(255, 255, 255, 0.2);
+}
+
+/* =========================================
+   7. RESPONSIVE DESIGN (TV, Mobile, Laptop)
+   ========================================= */
+
+/* Mobile Devices */
+@media (max-width: 768px) {
+    nav {
+        flex-direction: column;
+        gap: 15px;
+        padding: 20px;
+    }
+    
+    .nav-links {
+        width: 100%;
+        justify-content: space-around;
+    }
+    
+    .search-bar input {
+        width: 100%;
+    }
+    
+    .hero h1 { font-size: 2.5rem; }
+    
+    .anime-card {
+        min-width: 140px;
+        height: 210px;
+    }
+}
+
+/* Large Screens (TV / 4K) */
+@media (min-width: 2000px) {
+    body { font-size: 1.5rem; }
+    .anime-card { min-width: 250px; height: 380px; }
+    .hero { height: 80vh; }
+}

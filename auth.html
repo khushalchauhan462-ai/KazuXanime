@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - KazuXanime</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-bg">
+    <div class="login-container">
+        <h1 class="logo-text">Kazu<span class="highlight">X</span>anime</h1>
+        <p>Unlimited Anime. Anywhere.</p>
+        <button id="google-btn" class="auth-btn">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+            Sign in with Google
+        </button>
+        <div id="status-msg"></div>
+    </div>
+
+    <script type="module">
+        import { auth, provider, signInWithPopup, onAuthStateChanged } from './firebase-config.js';
+
+        // Check if already logged in
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                window.location.href = "index.html";
+            }
+        });
+
+        document.getElementById('google-btn').addEventListener('click', () => {
+            signInWithPopup(auth, provider)
+                .then((result) => {
+                    window.location.href = "index.html";
+                }).catch((error) => {
+                    document.getElementById('status-msg').innerText = "Error: " + error.message;
+                });
+        });
+    </script>
+</body>
+</html>

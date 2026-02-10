@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KazuXanime - Home</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav>
+        <div class="nav-links">
+            <button class="active">Home</button>
+            <button>Browse</button>
+            <button>Trending</button>
+        </div>
+        <div class="search-bar">
+            <input type="text" id="search-input" placeholder="Search anime...">
+        </div>
+        <div class="logo-area">
+            <span class="logo-text">Kazu<span class="highlight">X</span>anime</span>
+            <img id="user-avatar" src="" class="user-pic" style="display:none;">
+            <button id="logout-btn" style="background:transparent; border:none; color:red; cursor:pointer;">Logout</button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div>
+            <h1 style="font-size: 3rem; margin-bottom: 10px;">Welcome to KazuX</h1>
+            <p>Stream endless anime. No ads. Just pure action.</p>
+        </div>
+    </header>
+
+    <main id="main-content">
+        </main>
+
+    <script type="module">
+        import { auth, onAuthStateChanged, signOut } from './firebase-config.js';
+
+        // Auth Check
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                window.location.href = "auth.html";
+            } else {
+                document.getElementById('user-avatar').src = user.photoURL;
+                document.getElementById('user-avatar').style.display = 'block';
+            }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
+
+        // APP LOGIC
+        const apiBase = "https://kitsu.io/api/edge/anime";
+        const mainContent = document.getElementById('main-content');
+        
+        // Categories to fetch
+        const categories = ["Trending", "Adventure", "Romance", "Action"];
+
+        async function loadCategories() {
+            for (const cat of categories) {
+                let url = `${apiBase}?page[limit]=10&sort=-averageRating`;
+                if(cat !== "Trending") url = `${apiBase}?filter[categories]=${cat}&page[limit]=10`;
+
+                const data = await fetch(url).then(res => res.json());
+                createRow(cat, data.data);
+            }
+        }
+
+        function createRow(title, animes) {
+            const section = document.createElement('section');
+            section.className = 'category-row';
+            
+            let cardsHtml = animes.map(anime => {
+                const img = anime.attributes.posterImage.large;
+                const name = anime.attributes.titles.en || anime.attributes.titles.en_jp;
+                const id = anime.id;
+                // Click opens NEW PAGE
+                return `
+                    <div class="anime-card" onclick="window.location.href='watch.html?id=${id}'">
+                        <img src="${img}" loading="lazy">
+                        <div class="anime-title">${name}</div>
+                    </div>
+                `;
+            }).join('');
+
+            section.innerHTML = `
+                <h3 class="row-title">${title}</h3>
+                <div class="scroll-container">${cardsHtml}</div>
+            `;
+            mainContent.appendChild(section);
+        }
+
+        // Infinite Scroll (Simple Implementation)
+        window.addEventListener('scroll', () => {
+            if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) {
+                // Here you can trigger loading more rows
+                // keeping it simple for now to avoid duplicates
+            }
+        });
+
+        // Search
+        document.getElementById('search-input').addEventListener('keypress', async (e) => {
+            if(e.key === 'Enter') {
+                const query = e.target.value;
+                const url = `${apiBase}?filter[text]=${query}`;
+                const data = await fetch(url).then(res => res.json());
+                mainContent.innerHTML = ''; // Clear current
+                createRow(`Search Results: ${query}`, data.data);
+            }
+        });
+
+        loadCategories();
+    </script>
+</body>
+</html>
